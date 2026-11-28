@@ -101,6 +101,10 @@ Image Factory/
 
 詳しい仕様は `image-factory/for-muse.md`、運用者向けの解説は `image-factory/運用者向け解説.md` を参照してください。
 
+完成画像に付けるインフォグラフィックのサンプル（使用素材とプロンプトを1枚に記録したもの）：
+
+![インフォグラフィックのサンプル](image-factory/infographic-sample.jpg)
+
 ## Muse への指示テンプレート（Reel Factory 側）
 
 自分の Muse に最初にこう伝えます：
