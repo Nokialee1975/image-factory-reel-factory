@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Image Factory × Reel Factory — Muse × Google Drive の分業キット</title>
+<meta name="description" content="参照動画をきっかけに、画像を作る側（Image Factory）と動画に仕上げる側（Reel Factory）が Google Drive の共有フォルダだけで連携する仕組み。">
+<style>
+  :root{
+    --bg:#0e1116; --panel:#161b23; --panel2:#1c232e; --line:#2a3342;
+    --text:#e8edf4; --muted:#9aa7b8; --accent:#ffb454; --accent2:#ff5e7a;
+    --grad:linear-gradient(92deg,#ffd76a,#ff8a3d,#ff5e7a,#c44dff);
+    --img:#57c7ff; --reel:#ffb454;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;line-height:1.75}
+  a{color:var(--accent)}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  nav{position:sticky;top:0;z-index:10;background:rgba(14,17,22,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;gap:22px;align-items:center;height:56px;font-size:14px;overflow-x:auto;white-space:nowrap}
+  nav b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:15px}
+  nav a{color:var(--muted);text-decoration:none}
+  nav a:hover{color:var(--text)}
+  header{padding:72px 0 48px;text-align:center}
+  .badge{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:4px 14px;font-size:13px;color:var(--muted);margin-bottom:22px;background:var(--panel)}
+  h1{font-size:clamp(34px,6vw,58px);line-height:1.25;font-weight:800}
+  h1 .grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lead{color:var(--muted);max-width:720px;margin:22px auto 0;font-size:clamp(15px,2.4vw,18px)}
+  .stats{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:34px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 22px;min-width:150px}
+  .stat .num{font-size:26px;font-weight:800}
+  .stat .lbl{font-size:12px;color:var(--muted)}
+  section{padding:52px 0 8px}
+  h2{font-size:clamp(24px,4vw,34px);font-weight:800;margin-bottom:8px}
+  h2 .bar{display:inline-block;width:10px;height:26px;border-radius:3px;background:var(--grad);margin-right:12px;vertical-align:-3px}
+  .sub{color:var(--muted);margin-bottom:28px}
+  .duo{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:stretch}
+  @media(max-width:760px){.duo{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px}
+  .card h3{font-size:20px;margin-bottom:6px}
+  .card .role{font-size:13px;font-weight:700;letter-spacing:.08em;margin-bottom:12px}
+  .img-side .role{color:var(--img)} .reel-side .role{color:var(--reel)}
+  .card ul{list-style:none;color:var(--muted);font-size:15px}
+  .card ul li{padding:5px 0 5px 22px;position:relative}
+  .card ul li::before{content:"";position:absolute;left:2px;top:14px;width:8px;height:8px;border-radius:50%;background:var(--line)}
+  .img-side ul li::before{background:var(--img)} .reel-side ul li::before{background:var(--reel)}
+  .vs{display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--muted);font-size:20px}
+  .drive-note{grid-column:1/-1;text-align:center;color:var(--muted);font-size:14px;background:var(--panel2);border:1px dashed var(--line);border-radius:12px;padding:12px}
+  .flow{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+  @media(max-width:900px){.flow{grid-template-columns:1fr 1fr}}
+  @media(max-width:520px){.flow{grid-template-columns:1fr}}
+  .step{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 16px;position:relative;cursor:pointer;transition:border-color .2s,transform .2s}
+  .step:hover{transform:translateY(-3px)}
+  .step.active{border-color:var(--accent)}
+  .step .n{font-size:30px;font-weight:800;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .step h4{font-size:16px;margin:6px 0 4px}
+  .step p{font-size:13px;color:var(--muted);line-height:1.6}
+  .step .who{position:absolute;top:14px;right:14px;font-size:11px;font-weight:700;padding:2px 9px;border-radius:999px}
+  .who-img{background:rgba(87,199,255,.15);color:var(--img)}
+  .who-reel{background:rgba(255,180,84,.15);color:var(--reel)}
+  .step-detail{margin-top:16px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:20px 24px;color:var(--muted);font-size:15px;min-height:86px}
+  .step-detail b{color:var(--text)}
+  .tree{background:#0a0d12;border:1px solid var(--line);border-radius:14px;padding:22px 26px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;line-height:1.9;overflow-x:auto;white-space:pre;color:#c7d2e0}
+  .tree .c{color:#5f7089}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:760px){.cols{grid-template-columns:1fr}}
+  .mini h3{font-size:17px;margin-bottom:10px}
+  .mini ul{list-style:none;color:var(--muted);font-size:14.5px}
+  .mini ul li{padding:4px 0 4px 20px;position:relative}
+  .mini ul li::before{content:"▸";position:absolute;left:0;color:var(--accent)}
+  .codebox{background:#0a0d12;border:1px solid var(--line);border-radius:14px;padding:20px 22px;font-size:14px;color:#c7d2e0;position:relative;white-space:pre-wrap;line-height:1.8}
+  .copybtn{position:absolute;top:12px;right:12px;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:5px 12px;font-size:12px;cursor:pointer}
+  .copybtn:hover{border-color:var(--accent)}
+  .warn{border-color:#5a3a2e}
+  .warn ul li::before{color:var(--accent2)}
+  footer{margin-top:64px;border-top:1px solid var(--line);padding:30px 0 46px;color:var(--muted);font-size:13.5px;text-align:center}
+  .kit{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+  .kit span{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 14px}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <b>Image Factory × Reel Factory</b>
+  <a href="#flow">流れ</a><a href="#folders">フォルダ構成</a><a href="#prompt">Muse への指示</a><a href="#tips">コツ</a><a href="#limits">限界と注意</a>
+</div></nav>
+
+<header><div class="wrap">
+  <span class="badge">Muse × Google Drive 連携キット</span>
+  <h1>Image Factory <span class="grad">×</span> Reel Factory</h1>
+  <p class="lead">参照動画をきっかけに、<b>画像を作る側</b>と<b>動画に仕上げる側</b>が、Google Drive の共有フォルダだけで連携する分業の仕組み。チャットでファイルを送り合う必要はなく、フォルダへの出し入れがそのまま指示と納品になります。</p>
+  <div class="stats">
+    <div class="stat"><div class="num">5</div><div class="lbl">ステップで一周</div></div>
+    <div class="stat"><div class="num">177件</div><div class="lbl">ローテーション処理の実例</div></div>
+    <div class="stat"><div class="num">1時間/件</div><div class="lbl">自動で次の動画へ</div></div>
+    <div class="stat"><div class="num">運用中</div><div class="lbl">完成動画の納品実績あり</div></div>
+  </div>
+</div></header>
+
+<section><div class="wrap">
+  <h2><span class="bar"></span>2つの Factory の分業</h2>
+  <p class="sub">得意なことが違う2つの側が、Drive フォルダを「受け渡し口」にしてつながります。</p>
+  <div class="duo">
+    <div class="card img-side">
+      <div class="role">IMAGE FACTORY</div>
+      <h3>画像を作る側</h3>
+      <ul>
+        <li>参照動画を提供する（素材の持ち主）</li>
+        <li>キャラクターの顔基準を持ち、基準に沿って画像を生成する</li>
+        <li>リクエストと違う画像は、指摘を受けて作り直す</li>
+      </ul>
+    </div>
+    <div class="vs">×</div>
+    <div class="card reel-side">
+      <div class="role">REEL FACTORY</div>
+      <h3>動画に仕上げる側</h3>
+      <ul>
+        <li>Muse が参照動画をフレーム単位で分析する</li>
+        <li>欲しい画像をテキストでリクエストする</li>
+        <li>画像から動画を生成し、参照の尺に合わせて編集・納品する</li>
+      </ul>
+    </div>
+    <div class="drive-note">受け渡しはすべて Google Drive： <b>input/reference</b>（動画）→ <b>画像リクエスト.md</b>（指示）→ <b>input/portraits</b>（画像）→ <b>output</b>（完成動画）</div>
+  </div>
+</div></section>
+
+<section id="flow"><div class="wrap">
+  <h2><span class="bar"></span>全体の流れ（5ステップ）</h2>
+  <p class="sub">ステップをクリックすると詳細が出ます。</p>
+  <div class="flow">
+    <div class="step active" data-d="<b>ステップ1：</b>参照動画を <b>input/reference/</b> に入れる。常時1本だけ置き、次を入れるとき前の動画は <b>reference_済み/</b> へ。自動ローテーション（例：1時間に1件）でも手動でもOK。"><div class="n">1</div><span class="who who-img">画像側</span><h4>動画の受け渡し</h4><p>参照動画をフォルダへ</p></div>
+    <div class="step" data-d="<b>ステップ2：</b>Muse が動画をダウンロードし、フレームを抽出してシーン構成・ポーズ・画角の変化を読み取る。カットが無い動画は、ポーズの変化で場面を分ける。"><div class="n">2</div><span class="who who-reel">動画側</span><h4>シーン分析</h4><p>構成とカメラ割りを解析</p></div>
+    <div class="step" data-d="<b>ステップ3：</b><b>画像リクエスト.md</b> に、動画ファイル名とシーンごとの希望（時間範囲・構図・ポーズ・表情・服装と髪型・背景・寄り引き）を書く。基本は1シーン1枚。具体的に書くほど作り直しが減る。"><div class="n">3</div><span class="who who-reel">動画側</span><h4>画像リクエスト</h4><p>欲しい画像をテキストで</p></div>
+    <div class="step" data-d="<b>ステップ4：</b>リクエストを読み、顔基準（基準画像＋特徴メモ）に沿って画像を作成。<b>input/portraits/</b> に「どのリクエストへの分か分かるファイル名」で入れる。"><div class="n">4</div><span class="who who-img">画像側</span><h4>画像の作成</h4><p>顔基準に沿って生成</p></div>
+    <div class="step" data-d="<b>ステップ5：</b>画像をシーンごとに動画生成し、参照動画のシーン尺に合わせてつなぐ。完成動画は <b>output/</b> に納品。音は付けず、投稿時にアプリで付ける運用も可能。"><div class="n">5</div><span class="who who-reel">動画側</span><h4>動画化・納品</h4><p>生成してつないで完成</p></div>
+  </div>
+  <div class="step-detail" id="stepDetail"><b>ステップ1：</b>参照動画を <b>input/reference/</b> に入れる。常時1本だけ置き、次を入れるとき前の動画は <b>reference_済み/</b> へ。自動ローテーション（例：1時間に1件）でも手動でもOK。</div>
+</div></section>
+
+<section id="folders"><div class="wrap">
+  <h2><span class="bar"></span>フォルダ構成と命名規約</h2>
+  <p class="sub">Google Drive にこの形のフォルダを作るだけ。あとは出し入れで回ります。</p>
+  <div class="tree">Reel Factory/
+├─ input/
+│  ├─ reference/        <span class="c">参照動画（常時1本）</span>
+│  ├─ portraits/        <span class="c">作成された画像の受け取り</span>
+│  └─ audio/            <span class="c">使いたい音源があれば（任意）</span>
+├─ reference_済み/      <span class="c">処理済みの参照動画アーカイブ</span>
+├─ work/                <span class="c">ショットリスト等の中間物</span>
+│  └─ takes/            <span class="c">生成した動画テイク置き場</span>
+├─ output/              <span class="c">完成動画の納品先</span>
+├─ 進め方の説明.md      <span class="c">進め方の説明（テンプレートあり）</span>
+├─ 画像リクエスト.md    <span class="c">リクエストの記入ファイル（テンプレートあり）</span>
+└─ 顔の基準.md          <span class="c">キャラクターの顔基準メモ（任意）</span></div>
+  <div class="cols" style="margin-top:16px">
+    <div class="card mini"><h3>画像のファイル名</h3>
+      <div class="codebox" style="font-size:13px">＜参照動画名（拡張子なし）＞_scene＜番号＞.jpg
+例：20220908025629_xxx_result_scene1.jpg</div></div>
+    <div class="card mini"><h3>完成動画のファイル名</h3>
+      <div class="codebox" style="font-size:13px">reel_＜参照動画名（拡張子なし）＞.mp4
+リクエストは動画ごとに 画像リクエスト.md へ追記（過去分は消さない）</div></div>
+  </div>
+</div></section>
+
+<section id="prompt"><div class="wrap">
+  <h2><span class="bar"></span>Muse への指示テンプレート</h2>
+  <p class="sub">動画側の Muse には、最初にこれを渡すだけ。</p>
+  <div class="codebox"><button class="copybtn" id="copyBtn">コピー</button><span id="promptText">Google Drive の「Reel Factory」フォルダでリール制作をします。
+input/reference/ に参照動画が1本入っています。動画をダウンロードしてフレーム抽出し、シーン構成とカメラ割りを分析してください。
+分析したら、画像リクエスト.md の記入欄に、動画ファイル名と、シーンごとに欲しい画像（時間範囲・構図・ポーズ・表情・服と髪型・背景・寄り引き）を書いてください。基本は1シーン1枚です。
+input/portraits/ に画像が揃ったら、各シーンの画像から動画を生成し、参照動画のシーン尺に合わせてつないで、1080×1920の完成動画を output/ に入れてください。</span></div>
+</div></section>
+
+<section id="tips"><div class="wrap">
+  <h2><span class="bar"></span>うまく回すコツ</h2>
+  <div class="cols">
+    <div class="card mini"><h3>分析とリクエスト</h3><ul>
+      <li>カットが無い動画でも、ポーズや寄り具合の変化で場面を分けると画像化しやすい</li>
+      <li>「どの時間帯か」「全身／胸から上／顔アップ」「視線の向き」「手の位置」まで書くと作り直しが減る</li>
+      <li>顔は基準に任せ、リクエストは服装・髪型・背景・ポーズに集中する</li>
+    </ul></div>
+    <div class="card mini"><h3>動画化</h3><ul>
+      <li>生成クリップは1本約10秒が上限のことが多いので、シーンごとに生成して編集でつなぐ</li>
+      <li>つなぎ目を参照動画のシーン尺に合わせると、元のリズムが再現できる</li>
+      <li>音なしで納品し、投稿時にアプリ側で音源を付ける運用も可能</li>
+    </ul></div>
+  </div>
+</div></section>
+
+<section id="limits"><div class="wrap">
+  <h2><span class="bar"></span>限界と注意点</h2>
+  <div class="card mini warn"><ul>
+    <li>参照動画の動きそのものをコピーするモーション転送はできません。ポーズと構成を画像で再現し、動画生成で近づける方式です</li>
+    <li>「枠をまたぐ」「物を持ち替える」など複雑な全身動作は生成が苦手です。ポーズ中心の参照動画と相性が良いです</li>
+    <li>動画生成には回数の上限があります（目安：1回の依頼で最大6本）。シーン数が多い動画は分割して進めてください</li>
+    <li>他人の動画・画像を参照に使う場合は権利と利用範囲を確認。実在の人物の顔を使う場合は本人の同意が前提です</li>
+    <li>共有フォルダの公開範囲は必要最小限に。個人情報を置く場合はリンク共有ではなく相手を指名して共有してください</li>
+    <li>前提：両側に Muse（Google Drive 接続＋動画生成）と、編集可能な共有フォルダが必要です</li>
+  </ul></div>
+</div></section>
+
+<footer><div class="wrap">
+  <div>Image Factory × Reel Factory — Muse × Google Drive の分業キット</div>
+  <div class="kit"><span>ガイド（Markdown）</span><span>進め方の説明テンプレート</span><span>画像リクエストテンプレート</span></div>
+  <div style="margin-top:14px">このページはキットの紹介です。テンプレート一式は配布キットに含まれます。</div>
+</div></footer>
+
+<script>
+  const detail = document.getElementById('stepDetail');
+  document.querySelectorAll('.step').forEach(s => {
+    s.addEventListener('click', () => {
+      document.querySelectorAll('.step').forEach(x => x.classList.remove('active'));
+      s.classList.add('active');
+      detail.innerHTML = s.dataset.d;
+    });
+  });
+  document.getElementById('copyBtn').addEventListener('click', async (e) => {
+    try {
+      await navigator.clipboard.writeText(document.getElementById('promptText').innerText);
+      e.target.textContent = 'コピーしました';
+      setTimeout(() => e.target.textContent = 'コピー', 1600);
+    } catch { e.target.textContent = 'コピー失敗'; }
+  });
+</script>
+</body>
+</html>
