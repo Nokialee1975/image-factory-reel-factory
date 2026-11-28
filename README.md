@@ -103,7 +103,7 @@ Image Factory/
 
 完成画像に付けるインフォグラフィックのサンプル（使用素材とプロンプトを1枚に記録したもの）：
 
-![インフォグラフィックのサンプル](image-factory/infographic-sample.jpg)
+![インフォグラフィックのサンプル](image-factory/infographic-sample.svg)
 
 ## Muse への指示テンプレート（Reel Factory 側）
 
